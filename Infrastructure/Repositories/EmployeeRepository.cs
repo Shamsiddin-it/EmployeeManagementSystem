@@ -10,19 +10,46 @@ public class EmployeeRepository(ApplicationDbContext applicationDbContext): IEmp
 {
     private readonly ApplicationDbContext context = applicationDbContext;
 
-    public async Task<List<Employee>> GetEmployeesAsync(EmployeeFilter filter)
+    public async Task<(List<Employee> Employees, int TotalRecords)> GetEmployeesAsync(EmployeeFilter filter)
     {
-        var employees = context.Employees.AsNoTracking().AsQueryable();
+        IQueryable<Employee> employees = context.Employees.AsNoTracking();
         if (filter.IsActive.HasValue)
         {
-            employees = employees.Where(x=>x.IsActive==filter.IsActive);
+            employees = employees.Where(x => x.IsActive == filter.IsActive.Value);
         }
 
         if (!string.IsNullOrWhiteSpace(filter.FirstName))
         {
-            employees = employees.Where(x=>x.FirstName.ToLower().Contains(filter.FirstName.ToLower()));
+            var firstName = filter.FirstName.Trim().ToLower();
+            employees = employees.Where(x => x.FirstName.ToLower().Contains(firstName));
         }
-        return await employees.ToListAsync();
+
+        if (filter.DepartmentId.HasValue)
+        {
+            employees = employees.Where(x => x.DepartmentId == filter.DepartmentId.Value);
+        }
+
+        var totalRecords = await employees.CountAsync();
+        var offset = ((long)filter.Page - 1) * filter.PageSize;
+        if (offset > int.MaxValue)
+        {
+            return (new List<Employee>(), totalRecords);
+        }
+
+        var pageEmployees = await employees
+            .OrderBy(x => x.Id)
+            .Skip((int)offset)
+            .Take(filter.PageSize)
+            .ToListAsync();
+
+        return (pageEmployees, totalRecords);
+    }
+
+    public async Task<bool> AddEmployeeAsync(Employee employee)
+    {
+        await context.Employees.AddAsync(employee);
+        var res = await context.SaveChangesAsync();
+        return res>0;
     }
 
 }

@@ -1,4 +1,6 @@
+using Application.DTOs;
 using Application.Interfaces;
+using Application.Responses;
 using Domain.Entities;
 using Domain.Filters;
 using Microsoft.AspNetCore.Mvc;
@@ -12,8 +14,14 @@ public class EmployeesController(IEmployeeService employeeService) : ControllerB
     private readonly IEmployeeService service = employeeService;
 
     [HttpGet]
-    public async Task<List<Employee>> GetEmployeesAsync([FromQuery]EmployeeFilter filter)
+    public async Task<PagedResponse<List<Employee>>> GetEmployeesAsync([FromQuery]EmployeeFilter filter)
     {
         return await service.GetEmployeesAsync(filter);
+    }
+
+    [HttpPost]
+    public async Task<bool> AddEmployeeAsync(CreateEmployeeDto employee)
+    {
+        return await service.AddEmployeeAsync(employee);
     }
 }
