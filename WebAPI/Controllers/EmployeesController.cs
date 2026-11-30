@@ -3,6 +3,7 @@ using Application.Interfaces;
 using Application.Responses;
 using Domain.Entities;
 using Domain.Filters;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
@@ -13,6 +14,7 @@ public class EmployeesController(IEmployeeService employeeService) : ControllerB
 {
     private readonly IEmployeeService service = employeeService;
 
+    [Authorize]
     [HttpGet]
     public async Task<PagedResponse<List<Employee>>> GetEmployeesAsync([FromQuery]EmployeeFilter filter)
     {
