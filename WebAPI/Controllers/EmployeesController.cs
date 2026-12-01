@@ -8,13 +8,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class EmployeesController(IEmployeeService employeeService) : ControllerBase
 {
     private readonly IEmployeeService service = employeeService;
 
-    [Authorize]
+    
     [HttpGet]
     public async Task<PagedResponse<List<Employee>>> GetEmployeesAsync([FromQuery]EmployeeFilter filter)
     {
