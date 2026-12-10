@@ -63,6 +63,14 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+
+builder.Services.AddCors(o => o.AddPolicy("Front", p => p
+    .AllowAnyOrigin()
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+
+
 var app = builder.Build();
 
 
@@ -73,6 +81,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+
+app.UseCors("Front");
 app.UseAuthentication();
 app.UseAuthorization();
 
